@@ -6,7 +6,7 @@
 ;; URL: https://github.com/precompute/cheese
 ;; Created: February 28, 2026
 ;; Modified: February 28, 2026
-;; Version: 0.0.1
+;; Version: 1.0.0
 
 ;; This program is free software: you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
@@ -27,26 +27,42 @@
 
 ;;; Code:
 ;;;; Variables
-;; ;;;;; Customizable
-;; (defcustom cheese-capture-program "mpv"
-;;   "Program for showing a live webcam feed, and capturing images from it."
-;;   :type 'string :group 'cheese-capture)
+;;;;; Customizable
+(defcustom cc-mpv-args "--profile=low-latency --untimed --screenshot-format=webp"
+  "The args `cheese-capture' sends to mpv."
+  :type 'string :group 'cheese-capture)
 
-;; (defcustom cheese-capture-args)
+(defcustom cc-screenshot-dir "/tmp"
+  "Screenshot directory for `cheese-capture'."
+  :type 'string :group 'cheese-capture)
+
+(defcustom cc-screenshot-template "%tY-%tm-%td %tH:%tM:%tS %n"
+  "Screenshot template for `cheese-capture'."
+  :type 'string :group 'cheese-capture)
+
+(defcustom cc-device "/dev/video0"
+  "Video device for `cheese-capture'."
+  :type 'string :group 'cheese-capture)
+
+(defcustom cc-device-prefix "av://v4l2:"
+  "Video device prefix for `cheese-capture'."
+  :type 'string :group 'cheese-capture)
+
+(defcustom cc-device-wildcard "/dev/video*"
+  "Video device wildcard that `cheese-capture' uses for completion."
+  :type 'string :group 'cheese-capture)
 
 ;;;; Functions
 ;;;;; Helper Functions
 (defun cc--show-window (options)
   "Show mpv window, called with OPTIONS."
-  (let ((z (nconc (list "mpv" nil nil nil)
-                  (split-string options))))
-    (apply #'call-process z)))
+  (apply #'call-process (nconc (list "mpv" nil nil nil) options)))
 
 ;;;;; Transient
 ;;;;;; Helper Functions
 (defun cc--transient-read-device (prompt initial-input history)
   "Select a device.  PROMPT, INITIAL-INPUT and HISTORY from the transient."
-  (completing-read prompt (file-expand-wildcards "/dev/video*") nil nil initial-input history))
+  (completing-read prompt (file-expand-wildcards cc-device-wildcard) nil nil initial-input history))
 
 (transient-define-suffix cc--jump-to-dired (args)
   "Read ARGS and jump to a new Dired buffer."
@@ -57,22 +73,29 @@
 (transient-define-suffix cc--transient-execute (args)
   "Execute `cc--show-window' with ARGS."
   (interactive (list (transient-args transient-current-command)))
-  (cc--show-window (format "%s --screenshot-dir=%s av://v4l2:%s"
-                          (transient-arg-value "options=" args)
-                          (transient-arg-value "directory=" args)
-                          (transient-arg-value "device=" args))))
+  (let ((options (transient-arg-value "options=" args))
+        (directory (transient-arg-value "directory=" args))
+        (device (transient-arg-value "device=" args))
+        (template (transient-arg-value "template=" args)))
+    (cc--show-window (nconc (split-string options)
+                            (list (format "--screenshot-dir=%s" directory)
+                                  (format "--screenshot-template=%s" template)
+                                  (format "%s%s" cc-device-prefix device))))))
 
 ;;;;;; Primary Transient
 (transient-define-prefix cc ()
   "Transient for cheese capture."
-  :value '("device=/dev/video0"
-           "directory=/tmp"
-           "options=--profile=low-latency --untimed --screenshot-format=webp --screenshot-template=\"%tY-%tm-%td %tH:%tM:%tS %n\"")
+  :value `(,(concat "device=" cc-device)
+           ,(concat "directory=" cc-screenshot-dir)
+           ,(concat "options=" cc-mpv-args)
+           ,(concat "template=" cc-screenshot-template))
   ["Args"
-   [("f" "Directory" "directory=" :always-read t :reader transient-read-directory)
-    ("o" "Options" "options=" :always-read t)]
+   [("d" "Directory" "directory=" :always-read t :reader transient-read-directory)
+    ("o" "Options" "options=" :always-read t)
+    ("t" "Template" "template=" :always-read t)]
    [("v" "Device" "device=" :always-read t :reader cc--transient-read-device)
-    ("d" "Dired" cc--jump-to-dired :transient transient--export)]]
+    ("C-d" "Dired" cc--jump-to-dired :transient transient--export)
+    ("C-m" "Man Page" (lambda () (interactive) (woman "mpv")))]]
   ["Execute"
    [("z" "Execute" cc--transient-execute :transient transient--do-call)]])
 

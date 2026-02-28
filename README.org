@@ -1,2 +1,10 @@
 * Cheese Capture
 Emacs utility to launch a ~mpv~ window to capture images from the webcam.
+
+** Customizable Variables and Defaults:
+- ~cc-mpv-args~ :: ~"--profile=low-latency --untimed --screenshot-format=webp"~
+- ~cc-screenshot-dir~ :: ~"/tmp"~
+- ~cc-screenshot-template~ :: ~"%tY-%tm-%td %tH:%tM:%tS %n"~
+- ~cc-device~ :: ~"/dev/video0"~
+- ~cc-device-prefix~ :: ~"av://v4l2:"~
+- ~cc-device-wildcard~ :: ~"/dev/video*"~
