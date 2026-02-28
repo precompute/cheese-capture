@@ -1,0 +1,2 @@
+* Cheese Capture
+Emacs utility to launch a ~mpv~ window to capture images from the webcam.
