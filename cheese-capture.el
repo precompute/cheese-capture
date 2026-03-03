@@ -5,8 +5,8 @@
 ;; Author: precompute <git@precompute.net>
 ;; URL: https://github.com/precompute/cheese
 ;; Created: February 28, 2026
-;; Modified: February 28, 2026
-;; Version: 1.0.0
+;; Modified: March 4, 2026
+;; Version: 1.0.1
 
 ;; This program is free software: you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
@@ -64,12 +64,14 @@
   "Select a device.  PROMPT, INITIAL-INPUT and HISTORY from the transient."
   (completing-read prompt (file-expand-wildcards cc-device-wildcard) nil nil initial-input history))
 
+;;;###autoload(autoload 'cc--jump-to-dired "cheese-capture" nil t)
 (transient-define-suffix cc--jump-to-dired (args)
   "Read ARGS and jump to a new Dired buffer."
   (interactive (list (transient-args transient-current-command)))
   (let ((directory (transient-arg-value "directory=" args)))
     (dired-other-window directory)))
 
+;;;###autoload(autoload 'cc--transient-execute "cheese-capture" nil t)
 (transient-define-suffix cc--transient-execute (args)
   "Execute `cc--show-window' with ARGS."
   (interactive (list (transient-args transient-current-command)))
