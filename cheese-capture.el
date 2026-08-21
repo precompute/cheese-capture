@@ -5,8 +5,8 @@
 ;; Author: precompute <git@precompute.net>
 ;; URL: https://github.com/precompute/cheese
 ;; Created: February 28, 2026
-;; Modified: March 4, 2026
-;; Version: 1.0.1
+;; Modified: August 21, 2026
+;; Version: 1.0.2
 
 ;; This program is free software: you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
@@ -26,6 +26,7 @@
 ;; Transient that helps you capture images to a directory from a webcam using mpv.
 
 ;;; Code:
+(require 'transient)
 ;;;; Variables
 ;;;;; Customizable
 (defcustom cc-mpv-args "--profile=low-latency --untimed --screenshot-format=webp"
